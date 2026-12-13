@@ -1,0 +1,954 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B0D12">
+<title>STS — Smash That Studying</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --lime:#E8FF38;
+  --bg:#0B0D12;
+  --surface:#11151E;
+  --surface2:#171D28;
+  --border:rgba(255,255,255,.08);
+  --white:#F5F6F8;
+  --muted:#8993A4;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+}
+
+button{font:inherit;cursor:pointer}
+
+.sidebar{
+  position:fixed;
+  inset:0 auto 0 0;
+  width:245px;
+  padding:32px 20px;
+  background:#0D1017;
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  z-index:10;
+}
+
+.logo{
+  font-size:26px;
+  font-weight:800;
+  letter-spacing:-1.5px;
+  padding:0 12px;
+  margin-bottom:65px;
+}
+.logo span{color:var(--lime)}
+
+.nav-label{
+  font-size:10px;
+  letter-spacing:2px;
+  color:#697385;
+  font-weight:700;
+  padding:0 12px;
+  margin-bottom:16px;
+}
+
+.nav-links{display:grid;gap:7px}
+
+.nav-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  background:transparent;
+  border:1px solid transparent;
+  padding:13px 12px;
+  border-radius:10px;
+  color:var(--muted);
+  font-size:13px;
+  text-align:left;
+  transition:.25s;
+}
+
+.nav-btn svg,.mobile-nav svg{
+  width:18px;height:18px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.7;
+}
+
+.nav-btn:hover,.nav-btn.active{
+  color:var(--lime);
+  background:rgba(232,255,56,.055);
+  border-color:rgba(232,255,56,.15);
+}
+
+.sidebar-bottom{
+  margin-top:auto;
+  padding:15px 12px;
+  color:#667080;
+  font-size:11px;
+  line-height:1.8;
+}
+
+.main{
+  margin-left:245px;
+  padding:36px 6%;
+  max-width:1700px;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:60px;
+}
+
+.breadcrumb{
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:.5px;
+}
+
+.profile{
+  width:37px;height:37px;
+  display:grid;place-items:center;
+  border:1px solid var(--border);
+  border-radius:50%;
+  color:var(--lime);
+  font-size:13px;
+  font-weight:700;
+}
+
+.page{display:none;animation:fade .3s ease}
+.page.active{display:block}
+
+@keyframes fade{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.eyebrow{
+  color:var(--lime);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:2.5px;
+  margin-bottom:17px;
+}
+
+h1{
+  font-size:clamp(34px,5vw,56px);
+  font-weight:600;
+  letter-spacing:-2.5px;
+  line-height:1.1;
+}
+
+.subtitle{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.8;
+  margin-top:15px;
+  max-width:500px;
+}
+
+.section-heading{
+  font-size:16px;
+  font-weight:600;
+  margin:40px 0 17px;
+}
+
+.hero{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(120deg,#192333,#111722);
+  border:1px solid var(--border);
+  border-radius:19px;
+  padding:55px 45px;
+}
+
+.hero:after{
+  content:"";
+  position:absolute;
+  width:300px;height:300px;
+  right:-90px;top:-130px;
+  border-radius:50%;
+  background:rgba(232,255,56,.09);
+  filter:blur(85px);
+  pointer-events:none;
+}
+
+.hero-content{position:relative;z-index:1}
+.hero h1{max-width:590px}
+.hero .subtitle{max-width:430px}
+
+.action{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 20px;
+  margin-top:25px;
+  background:var(--lime);
+  border:1px solid var(--lime);
+  border-radius:8px;
+  color:#10130A;
+  font-size:12px;
+  font-weight:700;
+  transition:.25s;
+}
+
+.action:hover{
+  box-shadow:0 0 25px rgba(232,255,56,.25);
+  transform:translateY(-2px);
+}
+
+.action svg{
+  width:15px;height:15px;
+  stroke:currentColor;fill:none;stroke-width:2;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:25px;
+  transition:.25s;
+}
+
+.card.clickable{cursor:pointer}
+.card:hover{
+  border-color:rgba(232,255,56,.22);
+  background:var(--surface2);
+  transform:translateY(-3px);
+}
+
+.card-icon{
+  width:35px;height:35px;
+  display:grid;place-items:center;
+  border:1px solid rgba(232,255,56,.17);
+  border-radius:9px;
+  color:var(--lime);
+  margin-bottom:22px;
+}
+
+.card-icon svg{
+  width:17px;height:17px;
+  stroke:currentColor;fill:none;stroke-width:1.6;
+}
+
+.card h3{font-size:15px;margin-bottom:9px}
+.card p{color:var(--muted);font-size:12px;line-height:1.8}
+.card-link{color:var(--lime);font-size:12px;margin-top:18px;display:block}
+
+.inner-intro{margin-bottom:32px}
+
+/* LESSON */
+
+.lesson-panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:30px;
+  margin-top:25px;
+}
+
+.lesson-line{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:20px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+.lesson-line:last-child{border:0}
+.lesson-line span:last-child{color:var(--muted)}
+
+/* WEBSITES */
+
+.resource-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:23px;
+  transition:.25s;
+}
+
+.resource-card:hover{
+  border-color:rgba(232,255,56,.3);
+  transform:translateY(-2px);
+}
+
+.resource-card h3{font-size:15px;margin-bottom:9px}
+.resource-card p{color:var(--muted);font-size:12px;line-height:1.7}
+.resource-card a{
+  display:inline-block;
+  color:var(--lime);
+  text-decoration:none;
+  font-size:12px;
+  margin-top:18px;
+}
+
+/* CALENDAR */
+
+.calendar-panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:27px;
+  max-width:850px;
+}
+
+.calendar-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:28px;
+}
+
+.calendar-header h2{font-size:19px;font-weight:600}
+
+.month-controls{display:flex;gap:8px}
+
+.month-controls button{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:white;
+  border-radius:8px;
+  padding:8px 12px;
+}
+
+.month-controls button:hover{
+  color:var(--lime);
+  border-color:var(--lime);
+}
+
+.calendar-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:7px;
+}
+
+.day-label{
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  padding:10px 0;
+}
+
+.day{
+  min-height:65px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:#171D28;
+  color:white;
+  font-size:12px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.day:hover,.day.selected{
+  border-color:var(--lime);
+  color:var(--lime);
+  background:rgba(232,255,56,.07);
+}
+
+.day.today{
+  color:var(--lime);
+  border-color:rgba(232,255,56,.4);
+}
+
+.day.empty{background:transparent;cursor:default}
+
+.selected-date{
+  margin-top:25px;
+  padding:20px;
+  background:var(--surface2);
+  border-radius:11px;
+}
+
+.selected-date h3{font-size:13px;margin-bottom:8px}
+.selected-date p{font-size:12px;color:var(--muted)}
+
+/* PROGRESS DASHBOARD */
+
+.progress-welcome{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-bottom:32px;
+}
+
+.period-label{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.progress-stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:22px;
+}
+
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:23px;
+}
+
+.stat-card .stat-name{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.stat-number{
+  font-size:32px;
+  font-weight:600;
+  letter-spacing:-1px;
+  margin:17px 0 7px;
+}
+
+.stat-caption{
+  color:#657184;
+  font-size:10px;
+}
+
+.progress-columns{
+  display:grid;
+  grid-template-columns:1.6fr 1fr;
+  gap:15px;
+}
+
+.progress-panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:25px;
+}
+
+.panel-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+}
+
+.panel-heading h3{font-size:14px;font-weight:600}
+.panel-heading span{font-size:10px;color:var(--muted)}
+
+.chart{
+  height:155px;
+  display:flex;
+  align-items:end;
+  justify-content:space-around;
+  gap:12px;
+  border-bottom:1px solid var(--border);
+  padding:0 5px;
+}
+
+.chart-column{
+  flex:1;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:end;
+  align-items:center;
+  gap:10px;
+}
+
+.chart-bar{
+  width:100%;
+  max-width:34px;
+  height:4px;
+  border-radius:5px 5px 0 0;
+  background:#303B4C;
+  transition:.3s;
+}
+
+.chart-day{font-size:10px;color:var(--muted)}
+
+.empty-state{
+  text-align:center;
+  padding:23px 10px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+}
+
+.milestone{
+  display:flex;
+  gap:14px;
+  align-items:center;
+  padding:17px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.milestone:last-child{border:0}
+
+.milestone-indicator{
+  width:9px;height:9px;
+  border:1px solid #586476;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.milestone h4{font-size:12px;font-weight:600}
+.milestone p{font-size:10px;color:var(--muted);margin-top:5px}
+
+.footer{
+  margin-top:65px;
+  color:#5E6878;
+  font-size:10px;
+  letter-spacing:.5px;
+  padding-bottom:25px;
+}
+
+/* MOBILE */
+
+.mobile-nav{display:none}
+
+@media(max-width:850px){
+  .progress-columns{grid-template-columns:1fr}
+}
+
+@media(max-width:750px){
+  .sidebar{display:none}
+
+  .main{
+    margin:0;
+    padding:25px 18px 110px;
+  }
+
+  .topbar{margin-bottom:40px}
+  .hero{padding:38px 24px}
+  .grid{grid-template-columns:1fr}
+  .section-heading{margin-top:35px}
+
+  .mobile-nav{
+    display:flex;
+    position:fixed;
+    bottom:12px;
+    left:12px;
+    right:12px;
+    z-index:20;
+    justify-content:space-around;
+    padding:13px 3px;
+    background:rgba(17,21,30,.96);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:15px;
+    backdrop-filter:blur(22px);
+  }
+
+  .mobile-nav button{
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    font-size:9px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    padding:3px;
+  }
+
+  .mobile-nav button.active{color:var(--lime)}
+  .mobile-nav svg{width:19px;height:19px}
+
+  .progress-stats{grid-template-columns:1fr}
+  .stat-number{font-size:27px}
+
+  .calendar-panel{padding:15px}
+  .day{min-height:43px;font-size:11px}
+  .calendar-grid{gap:4px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="logo">sts<span>.</span></div>
+  <div class="nav-label">WORKSPACE</div>
+
+  <nav class="nav-links">
+    <button class="nav-btn active" data-page="home">⌂ &nbsp; Home</button>
+    <button class="nav-btn" data-page="lesson">▤ &nbsp; Today's Lesson</button>
+    <button class="nav-btn" data-page="websites">◎ &nbsp; Study Websites</button>
+    <button class="nav-btn" data-page="calendar">▦ &nbsp; Calendar</button>
+    <button class="nav-btn" data-page="progress">↗ &nbsp; My Progress</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    Your Future. Your Focus.<br>Your Success.
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div class="breadcrumb">STS / YOUR LEARNING SPACE</div>
+  <div class="profile">S</div>
+</header>
+
+<!-- HOME -->
+
+<section class="page active" id="home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">SMASH THAT STUDYING</div>
+      <h1>Make every study session count.</h1>
+      <p class="subtitle">
+        A space built around learning with purpose,
+        staying focused and making progress every day.
+      </p>
+      <button class="action" onclick="showPage('lesson')">
+        Start learning →
+      </button>
+    </div>
+  </div>
+
+  <h2 class="section-heading">Your workspace</h2>
+
+  <div class="grid">
+    <div class="card clickable" onclick="showPage('lesson')">
+      <div class="card-icon">L</div>
+      <h3>Today's Lesson</h3>
+      <p>Explore learning materials and build your knowledge one lesson at a time.</p>
+      <span class="card-link">Explore lessons →</span>
+    </div>
+
+    <div class="card clickable" onclick="showPage('websites')">
+      <div class="card-icon">W</div>
+      <h3>Study Websites</h3>
+      <p>Discover educational resources and tools for your studies.</p>
+      <span class="card-link">Discover resources →</span>
+    </div>
+
+    <div class="card clickable" onclick="showPage('calendar')">
+      <div class="card-icon">C</div>
+      <h3>Calendar</h3>
+      <p>Organize your learning schedule and keep track of your activity.</p>
+      <span class="card-link">Open calendar →</span>
+    </div>
+
+    <div class="card clickable" onclick="showPage('progress')">
+      <div class="card-icon">P</div>
+      <h3>My Progress</h3>
+      <p>Review your learning activity, study consistency and milestones.</p>
+      <span class="card-link">View dashboard →</span>
+    </div>
+  </div>
+</section>
+
+<!-- LESSON -->
+
+<section class="page" id="lesson">
+  <div class="inner-intro">
+    <div class="eyebrow">LEARN WITH PURPOSE</div>
+    <h1>Today's Lesson</h1>
+    <p class="subtitle">Your daily space to learn something new and strengthen your understanding.</p>
+  </div>
+
+  <div class="lesson-panel">
+    <div class="eyebrow">YOUR LEARNING MATERIALS</div>
+    <h2 style="font-size:20px;margin-bottom:10px">Lesson library</h2>
+    <p class="subtitle">Your lesson content will be connected here.</p>
+    <div class="lesson-line"><span>Daily lesson</span><span>Coming soon</span></div>
+    <div class="lesson-line"><span>Learning notes</span><span>Coming soon</span></div>
+    <div class="lesson-line"><span>Practice activities</span><span>Coming soon</span></div>
+  </div>
+</section>
+
+<!-- WEBSITES -->
+
+<section class="page" id="websites">
+  <div class="inner-intro">
+    <div class="eyebrow">EXPLORE AND DISCOVER</div>
+    <h1>Study Websites</h1>
+    <p class="subtitle">A collection of educational tools and resources to support your learning.</p>
+  </div>
+
+  <div class="grid">
+    <div class="resource-card">
+      <h3>Khan Academy</h3>
+      <p>Lessons and practice across a range of school subjects.</p>
+      <a href="https://www.khanacademy.org/" target="_blank" rel="noopener">Visit website ↗</a>
+    </div>
+    <div class="resource-card">
+      <h3>PhET Simulations</h3>
+      <p>Interactive science and mathematics simulations.</p>
+      <a href="https://phet.colorado.edu/" target="_blank" rel="noopener">Visit website ↗</a>
+    </div>
+    <div class="resource-card">
+      <h3>CK-12</h3>
+      <p>Free learning resources for science and mathematics.</p>
+      <a href="https://www.ck12.org/" target="_blank" rel="noopener">Visit website ↗</a>
+    </div>
+    <div class="resource-card">
+      <h3>Desmos</h3>
+      <p>Explore mathematics using interactive graphing tools.</p>
+      <a href="https://www.desmos.com/" target="_blank" rel="noopener">Visit website ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+
+<section class="page" id="calendar">
+  <div class="inner-intro">
+    <div class="eyebrow">STAY ORGANIZED</div>
+    <h1>Calendar</h1>
+    <p class="subtitle">Plan your learning and keep track of important days.</p>
+  </div>
+
+  <div class="calendar-panel">
+    <div class="calendar-header">
+      <h2 id="monthTitle"></h2>
+      <div class="month-controls">
+        <button onclick="changeMonth(-1)">←</button>
+        <button onclick="changeMonth(1)">→</button>
+      </div>
+    </div>
+
+    <div class="calendar-grid" id="calendarGrid"></div>
+
+    <div class="selected-date">
+      <h3 id="selectedDate">Select a date</h3>
+      <p id="dateMessage">Your calendar notes will be connected in a future step.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MY PROGRESS -->
+
+<section class="page" id="progress">
+
+  <div class="progress-welcome">
+    <div>
+      <div class="eyebrow">YOUR LEARNING JOURNEY</div>
+      <h1>My Progress</h1>
+      <p class="subtitle">See your consistency, reflect on your learning and celebrate your milestones.</p>
+    </div>
+    <div class="period-label">PERSONAL DASHBOARD</div>
+  </div>
+
+  <div class="progress-stats">
+
+    <div class="stat-card">
+      <div class="stat-name">STUDY SESSIONS</div>
+      <div class="stat-number">—</div>
+      <div class="stat-caption">Sessions will appear here</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-name">TIME INVESTED</div>
+      <div class="stat-number">—</div>
+      <div class="stat-caption">Study time will be tracked</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-name">LEARNING DAYS</div>
+      <div class="stat-number">—</div>
+      <div class="stat-caption">Your active days will appear here</div>
+    </div>
+
+  </div>
+
+  <div class="progress-columns">
+
+    <div class="progress-panel">
+      <div class="panel-heading">
+        <h3>Weekly activity</h3>
+        <span>LAST 7 DAYS</span>
+      </div>
+
+      <div class="chart">
+        <div class="chart-column"><div class="chart-bar"></div><span class="chart-day">MON</span></div>
+        <div class="chart-column"><div class="chart-bar"></div><span class="chart-day">TUE</span></div>
+        <div class="chart-column"><div class="chart-bar"></div><span class="chart-day">WED</span></div>
+        <div class="chart-column"><div class="chart-bar"></div><span class="chart-day">THU</span></div>
+        <div class="chart-column"><div class="chart-bar"></div><span class="chart-day">FRI</span></div>
+        <div class="chart-column"><div class="chart-bar"></div><span class="chart-day">SAT</span></div>
+        <div class="chart-column"><div class="chart-bar"></div><span class="chart-day">SUN</span></div>
+      </div>
+
+      <div class="empty-state">
+        Your weekly activity will appear here once study tracking is connected.
+      </div>
+    </div>
+
+    <div class="progress-panel">
+      <div class="panel-heading">
+        <h3>Milestones</h3>
+        <span>YOUR GOALS</span>
+      </div>
+
+      <div class="milestone">
+        <div class="milestone-indicator"></div>
+        <div>
+          <h4>First study session</h4>
+          <p>Start your learning journey.</p>
+        </div>
+      </div>
+
+      <div class="milestone">
+        <div class="milestone-indicator"></div>
+        <div>
+          <h4>Build consistency</h4>
+          <p>Work toward a regular study routine.</p>
+        </div>
+      </div>
+
+      <div class="milestone">
+        <div class="milestone-indicator"></div>
+        <div>
+          <h4>Keep progressing</h4>
+          <p>Continue learning and growing.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  SMASH THAT STUDYING © 2026
+</footer>
+
+</main>
+
+<nav class="mobile-nav">
+  <button class="active" data-page="home">
+    <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7h-6v7H3z"/></svg>
+    Home
+  </button>
+  <button data-page="lesson">
+    <svg viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21z"/></svg>
+    Lesson
+  </button>
+  <button data-page="websites">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg>
+    Websites
+  </button>
+  <button data-page="calendar">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4"/></svg>
+    Calendar
+  </button>
+  <button data-page="progress">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 4 3 6-8"/></svg>
+    Progress
+  </button>
+</nav>
+
+<script>
+function showPage(page){
+  document.querySelectorAll('.page').forEach(section=>{
+    section.classList.toggle('active',section.id===page);
+  });
+
+  document.querySelectorAll('[data-page]').forEach(button=>{
+    button.classList.toggle('active',button.dataset.page===page);
+  });
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.querySelectorAll('[data-page]').forEach(button=>{
+  button.addEventListener('click',()=>showPage(button.dataset.page));
+});
+
+/* INTERACTIVE CALENDAR */
+
+let currentMonth = new Date();
+let selectedDay = new Date();
+
+function renderCalendar(){
+  const year=currentMonth.getFullYear();
+  const month=currentMonth.getMonth();
+
+  const firstDay=new Date(year,month,1).getDay();
+  const totalDays=new Date(year,month+1,0).getDate();
+
+  document.getElementById('monthTitle').textContent=
+    currentMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+
+  const grid=document.getElementById('calendarGrid');
+  grid.innerHTML='';
+
+  ['SUN','MON','TUE','WED','THU','FRI','SAT'].forEach(name=>{
+    const label=document.createElement('div');
+    label.className='day-label';
+    label.textContent=name;
+    grid.appendChild(label);
+  });
+
+  for(let i=0;i<firstDay;i++){
+    const empty=document.createElement('div');
+    empty.className='day empty';
+    grid.appendChild(empty);
+  }
+
+  for(let day=1;day<=totalDays;day++){
+    const cell=document.createElement('button');
+    cell.className='day';
+    cell.textContent=day;
+
+    const isSelected=
+      selectedDay.getFullYear()===year &&
+      selectedDay.getMonth()===month &&
+      selectedDay.getDate()===day;
+
+    const today=new Date();
+    const isToday=
+      today.getFullYear()===year &&
+      today.getMonth()===month &&
+      today.getDate()===day;
+
+    if(isSelected)cell.classList.add('selected');
+    if(isToday)cell.classList.add('today');
+
+    cell.addEventListener('click',()=>{
+      selectedDay=new Date(year,month,day);
+      renderCalendar();
+    });
+
+    grid.appendChild(cell);
+  }
+
+  document.getElementById('selectedDate').textContent=
+    selectedDay.toLocaleDateString('en-US',{
+      weekday:'long',month:'long',day:'numeric',year:'numeric'
+    });
+}
+
+function changeMonth(amount){
+  currentMonth.setMonth(currentMonth.getMonth()+amount);
+  renderCalendar();
+}
+
+renderCalendar();
+</script>
+
+</body>
+</html>
+
