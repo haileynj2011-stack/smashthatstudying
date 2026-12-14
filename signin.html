@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in | Smash That Studying</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: #090B09;
+  color: white;
+  font-family: Inter, Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1050px;
+  min-height: 620px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #101410;
+  border: 1px solid #292F27;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.intro {
+  padding: 55px 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse at 20% 75%, #39451a 0%, transparent 55%),
+    #101410;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.logo span {
+  color: #E8FF38;
+}
+
+.intro-content h1 {
+  font-size: clamp(38px, 5vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+}
+
+.intro-content h1 span {
+  color: #E8FF38;
+}
+
+.intro-content p {
+  color: #A1A99B;
+  line-height: 1.8;
+  max-width: 340px;
+  font-size: 15px;
+}
+
+.intro-footer {
+  color: #737C70;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.form-side {
+  padding: 55px 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.form-side h2 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  margin-bottom: 9px;
+}
+
+.subtitle {
+  color: #929A90;
+  font-size: 14px;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  background: #191E18;
+  border-radius: 10px;
+  padding: 5px;
+  margin-bottom: 27px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #9BA398;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tabs button.active {
+  background: #E8FF38;
+  color: #10130B;
+}
+
+.field {
+  margin-bottom: 17px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #30382E;
+  border-radius: 9px;
+  outline: none;
+  background: #191E18;
+  color: white;
+  font-size: 14px;
+}
+
+.field input:focus {
+  border-color: #E8FF38;
+  box-shadow: 0 0 0 2px #E8FF3820;
+}
+
+.field input::placeholder {
+  color: #70796D;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap input {
+  padding-right: 75px;
+}
+
+.show-password {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: #E8FF38;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.submit {
+  width: 100%;
+  padding: 16px;
+  margin-top: 9px;
+  border: 0;
+  border-radius: 9px;
+  background: #E8FF38;
+  color: #10130B;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.submit:hover {
+  box-shadow: 0 0 24px #E8FF3850;
+  transform: translateY(-1px);
+}
+
+.submit:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+.message {
+  display: none;
+  padding: 13px;
+  margin-top: 17px;
+  border-radius: 9px;
+  background: #20271C;
+  color: #E8FF38;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.message.error {
+  background: #301C1C;
+  color: #FFAAAA;
+}
+
+.bottom-text {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 13px;
+  color: #8E978A;
+}
+
+@media (max-width: 720px) {
+  body {
+    padding: 14px;
+    align-items: flex-start;
+  }
+
+  .container {
+    max-width: 440px;
+    min-height: auto;
+    grid-template-columns: 1fr;
+    border-radius: 19px;
+  }
+
+  .intro {
+    min-height: 205px;
+    padding: 25px;
+  }
+
+  .intro-content h1 {
+    font-size: 31px;
+    margin-top: 30px;
+    margin-bottom: 9px;
+  }
+
+  .intro-content p {
+    font-size: 12px;
+  }
+
+  .intro-footer {
+    display: none;
+  }
+
+  .form-side {
+    padding: 30px 24px 35px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <section class="intro">
+    <div class="logo">smash that <span>studying.</span></div>
+
+    <div class="intro-content">
+      <h1>Your future.<br>
+      <span>Your focus.</span></h1>
+      <p>
+        Your space to learn, grow, stay organized,
+        and make progress every single day.
+      </p>
+    </div>
+
+    <div class="intro-footer">
+      YOUR LEARNING SPACE · STS
+    </div>
+  </section>
+
+  <section class="form-side">
+
+    <h2 id="heading">Welcome back.</h2>
+    <p class="subtitle" id="subtitle">
+      Sign in to continue making progress.
+    </p>
+
+    <div class="tabs">
+      <button type="button" class="active" id="loginTab">
+        Sign in
+      </button>
+      <button type="button" id="signupTab">
+        Create account
+      </button>
+    </div>
+
+    <form id="authForm">
+
+      <div class="field" id="nameField" hidden>
+        <label for="firstName">First name</label>
+        <input id="firstName" type="text"
+          placeholder="Your first name" autocomplete="given-name">
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email"
+          placeholder="you@example.com"
+          autocomplete="email" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input id="password" type="password"
+            placeholder="Enter your password"
+            autocomplete="current-password" required minlength="8">
+          <button type="button" class="show-password"
+            id="togglePassword">Show</button>
+        </div>
+      </div>
+
+      <div class="field" id="confirmField" hidden>
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" type="password"
+          placeholder="Enter your password again">
+      </div>
+
+      <button class="submit" id="submitButton" type="submit">
+        Sign in
+      </button>
+
+    </form>
+
+    <div class="message" id="message" role="status"
+      aria-live="polite"></div>
+
+    <div class="bottom-text">
+      Your future starts with one step.
+    </div>
+
+  </section>
+</div>
+
+<script>
+// Supabase connection
+const SUPABASE_URL = "https://wjakwggeqaewojsfdksp.supabase.co";
+
+// Replace this with your Supabase PUBLISHABLE key.
+const SUPABASE_PUBLISHABLE_KEY = "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xwDn2m4C730Ln3JeqX7gBA_kfODaTwq";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+let mode = "login";
+
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
+const nameField = document.getElementById("nameField");
+const confirmField = document.getElementById("confirmField");
+const firstName = document.getElementById("firstName");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
+const heading = document.getElementById("heading");
+const subtitle = document.getElementById("subtitle");
+const submitButton = document.getElementById("submitButton");
+const message = document.getElementById("message");
+const form = document.getElementById("authForm");
+
+function showMessage(text, isError = false) {
+  message.textContent = text;
+  message.className = isError ? "message error" : "message";
+  message.style.display = "block";
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  const signingUp = mode === "signup";
+
+  loginTab.classList.toggle("active", !signingUp);
+  signupTab.classList.toggle("active", signingUp);
+
+  nameField.hidden = !signingUp;
+  confirmField.hidden = !signingUp;
+
+  firstName.required = signingUp;
+  confirmPassword.required = signingUp;
+
+  heading.textContent = signingUp ? "Create your account." : "Welcome back.";
+  subtitle.textContent = signingUp
+    ? "Start building better study habits with STS."
+    : "Sign in to continue making progress.";
+
+  submitButton.textContent = signingUp ? "Create account" : "Sign in";
+  password.autocomplete = signingUp ? "new-password" : "current-password";
+
+  message.style.display = "none";
+}
+
+loginTab.addEventListener("click", () => setMode("login"));
+signupTab.addEventListener("click", () => setMode("signup"));
+
+document.getElementById("togglePassword").addEventListener("click", () => {
+  const showing = password.type === "text";
+  password.type = showing ? "password" : "text";
+  document.getElementById("togglePassword").textContent =
+    showing ? "Show" : "Hide";
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const emailValue = email.value.trim();
+  const passwordValue = password.value;
+
+  message.style.display = "none";
+  submitButton.disabled = true;
+  submitButton.textContent = "Please wait...";
+
+  try {
+    if (mode === "signup") {
+      if (passwordValue !== confirmPassword.value) {
+        throw new Error("Your passwords do not match.");
+      }
+
+      const { data, error } = await client.auth.signUp({
+        email: emailValue,
+        password: passwordValue,
+        options: {
+          data: {
+            first_name: firstName.value.trim()
+          },
+          emailRedirectTo: window.location.origin + "/signin.html"
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showMessage("Account created! Opening STS...");
+        window.location.assign("/old-home");
+      } else {
+        showMessage("Account created! Please check your email to confirm your account, then return here to sign in.");
+        form.reset();
+      }
+
+    } else {
+      const { data, error } = await client.auth.signInWithPassword({
+        email: emailValue,
+        password: passwordValue
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showMessage("Welcome back! Opening STS...");
+        window.location.assign("/old-home");
+      }
+    }
+
+  } catch (error) {
+    showMessage(error.message || "Something went wrong. Please try again.", true);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent =
+      mode === "signup" ? "Create account" : "Sign in";
+  }
+});
+
+// Complete an email-confirmation redirect if Supabase has established a session.
+(async () => {
+  const { data } = await client.auth.getSession();
+
+  if (data.session) {
+    window.location.replace("/old-home");
+  }
+})();
+</script>
+
+</body>
+</html>
