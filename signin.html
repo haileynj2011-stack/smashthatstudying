@@ -443,48 +443,56 @@ form.addEventListener("submit", async (event) => {
   submitButton.textContent = "Please wait...";
 
   try {
-    if (mode === "signup") {
-      if (passwordValue !== confirmPassword.value) {
-        throw new Error("Your passwords do not match.");
-      }
-
-      const { data, error } = await client.auth.signUp({
-        email: emailValue,
-        password: passwordValue,
-        options: {
-          data: {
-            first_name: firstName.value.trim()
-          },
-          emailRedirectTo: window.location.origin + "/signin.html"
-        }
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        showMessage("Account created! Opening STS...");
-        window.location.assign("/old-home");
-      } else {
-        showMessage("Account created! Please check your email to confirm your account, then return here to sign in.");
-        form.reset();
-      }
-
-    } else {
-      const { data, error } = await client.auth.signInWithPassword({
-        email: emailValue,
-        password: passwordValue
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        showMessage("Welcome back! Opening STS...");
-        window.location.assign("/old-home");
-      }
+    
+try {
+  if (mode === "signup") {
+    if (passwordValue !== confirmPassword.value) {
+      throw new Error("Your passwords do not match.");
     }
 
-  } catch (error) {
-    showMessage(error.message || "Something went wrong. Please try again.", true);
+    const { data, error } = await client.auth.signUp({
+      email: emailValue,
+      password: passwordValue,
+      options: {
+        data: {
+          first_name: firstName.value.trim()
+        },
+        emailRedirectTo: window.location.origin + "/signin.html"
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      showMessage("Account created! Opening STS...");
+      window.location.assign("/");
+    } else {
+      showMessage("Account created! Please check your email to confirm your account, then return here to sign in.");
+      form.reset();
+    }
+
+  } else {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: emailValue,
+      password: passwordValue
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      showMessage("Welcome back! Opening STS...");
+      window.location.assign("/");
+    }
+  }
+
+} catch (error) {
+  showMessage(error.message || "Something went wrong. Please try again.", true);
+} finally {
+  submitButton.disabled = false;
+  submitButton.textContent =
+    mode === "signup" ? "Create account" : "Sign in";
+}
+
   } finally {
     submitButton.disabled = false;
     submitButton.textContent =
@@ -497,7 +505,7 @@ form.addEventListener("submit", async (event) => {
   const { data } = await client.auth.getSession();
 
   if (data.session) {
-    window.location.replace("/old-home");
+   window.location.replace("/");
   }
 })();
 </script>
