@@ -15,38 +15,50 @@
   padding: 0;
 }
 
+ 
 body {
   min-height: 100vh;
-  background: #090B09;
+  width: 100%;
+  background:
+    radial-gradient(ellipse at 15% 25%, #263315 0%, transparent 38%),
+    radial-gradient(ellipse at 85% 80%, #202B13 0%, transparent 35%),
+    #090B09;
   color: white;
   font-family: Inter, Arial, sans-serif;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  overflow-x: hidden;
 }
 
 .container {
   width: 100%;
-  max-width: 1050px;
-  min-height: 620px;
+  max-width: none;
+  min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #101410;
-  border: 1px solid #292F27;
-  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 15% 50%, #18220F 0%, transparent 55%),
+    #0C100C;
+  border: none;
+  border-radius: 0;
   overflow: hidden;
 }
 
+
 .intro {
-  padding: 55px 45px;
+  padding: 8%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   background:
-    radial-gradient(ellipse at 20% 75%, #39451a 0%, transparent 55%),
-    #101410;
+    radial-gradient(ellipse at 25% 70%, #39491D 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 15%, #1D2914 0%, transparent 45%),
+    #0D110C;
+  border-right: 1px solid #252D20;
 }
+
 
 .logo {
   font-size: 21px;
