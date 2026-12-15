@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -365,11 +366,9 @@ body {
 </div>
 
 <script>
-// Supabase connection
+// Supabase connection for the STS Cloudflare PWA
 const SUPABASE_URL = "https://wjakwggeqaewojsfdksp.supabase.co";
-
-// Replace this with your Supabase PUBLISHABLE key.
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xwDn2m4C730Ln3JeqX7gBA_kfODaTwq";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xwDn2m4C730Ln3JeqX7gBA_kfODaTwq";
 
 const client = window.supabase.createClient(
   SUPABASE_URL,
@@ -407,7 +406,6 @@ function setMode(newMode) {
 
   nameField.hidden = !signingUp;
   confirmField.hidden = !signingUp;
-
   firstName.required = signingUp;
   confirmPassword.required = signingUp;
 
@@ -418,7 +416,6 @@ function setMode(newMode) {
 
   submitButton.textContent = signingUp ? "Create account" : "Sign in";
   password.autocomplete = signingUp ? "new-password" : "current-password";
-
   message.style.display = "none";
 }
 
@@ -428,8 +425,7 @@ signupTab.addEventListener("click", () => setMode("signup"));
 document.getElementById("togglePassword").addEventListener("click", () => {
   const showing = password.type === "text";
   password.type = showing ? "password" : "text";
-  document.getElementById("togglePassword").textContent =
-    showing ? "Show" : "Hide";
+  document.getElementById("togglePassword").textContent = showing ? "Show" : "Hide";
 });
 
 form.addEventListener("submit", async (event) => {
@@ -443,69 +439,69 @@ form.addEventListener("submit", async (event) => {
   submitButton.textContent = "Please wait...";
 
   try {
-    
-try {
-  if (mode === "signup") {
-    if (passwordValue !== confirmPassword.value) {
-      throw new Error("Your passwords do not match.");
-    }
-
-    const { data, error } = await client.auth.signUp({
-      email: emailValue,
-      password: passwordValue,
-      options: {
-        data: {
-          first_name: firstName.value.trim()
-        },
-        emailRedirectTo: window.location.origin + "/signin.html"
+    if (mode === "signup") {
+      if (passwordValue !== confirmPassword.value) {
+        throw new Error("Your passwords do not match.");
       }
-    });
 
-    if (error) throw error;
+      const { data, error } = await client.auth.signUp({
+        email: emailValue,
+        password: passwordValue,
+        options: {
+          data: { first_name: firstName.value.trim() },
+          // Email confirmation returns to this Cloudflare-hosted sign-in page.
+          emailRedirectTo: window.location.origin + "/signin.html"
+        }
+      });
 
-    if (data.session) {
-      showMessage("Account created! Opening STS...");
-      window.location.assign("/");
-    } else {
+      if (error) throw error;
+
+      if (data.session) {
+        showMessage("Account created! Opening STS...");
+        window.location.assign("/");
+        return;
+      }
+
       showMessage("Account created! Please check your email to confirm your account, then return here to sign in.");
       form.reset();
+
+    } else {
+      const { data, error } = await client.auth.signInWithPassword({
+        email: emailValue,
+        password: passwordValue
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showMessage("Welcome back! Opening STS...");
+        window.location.assign("/");
+        return;
+      }
+
+      throw new Error("Login completed, but no active session was returned.");
     }
 
-  } else {
-    const { data, error } = await client.auth.signInWithPassword({
-      email: emailValue,
-      password: passwordValue
-    });
-
-    if (error) throw error;
-
-    if (data.session) {
-      showMessage("Welcome back! Opening STS...");
-      window.location.assign("/");
-    }
-  }
-
-} catch (error) {
-  showMessage(error.message || "Something went wrong. Please try again.", true);
-} finally {
-  submitButton.disabled = false;
-  submitButton.textContent =
-    mode === "signup" ? "Create account" : "Sign in";
-}
-
+  } catch (error) {
+    console.error("STS authentication error:", error);
+    showMessage(error.message || "Something went wrong. Please try again.", true);
   } finally {
     submitButton.disabled = false;
-    submitButton.textContent =
-      mode === "signup" ? "Create account" : "Sign in";
+    submitButton.textContent = mode === "signup" ? "Create account" : "Sign in";
   }
 });
 
-// Complete an email-confirmation redirect if Supabase has established a session.
+// If a valid Supabase session already exists, send the user to the PWA homepage.
 (async () => {
-  const { data } = await client.auth.getSession();
+  const { data, error } = await client.auth.getSession();
+
+  if (error) {
+    console.error("STS session check error:", error);
+    return;
+  }
 
   if (data.session) {
-   window.location.replace("/");
+    window.location.replace("/");
   }
 })();
 </script>
