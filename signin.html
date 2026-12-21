@@ -369,7 +369,18 @@ body {
 // Supabase connection for the STS Cloudflare PWA
 const SUPABASE_URL = "https://wjakwggeqaewojsfdksp.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xwDn2m4C730Ln3JeqX7gBA_kfODaTwq";
-
+  const SIGNUP_REDIRECT_URL = "https://smashthatstudying.stsapp.workers.dev/signin.html";
+// Capture confirmation-arrival indicators BEFORE Supabase initializes,
+// because supabase-js can clear the URL hash while it starts up.
+const arrivalHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+const arrivalQuery = new URLSearchParams(window.location.search);
+const arrivalError =
+  arrivalHash.get("error_description") || arrivalQuery.get("error_description");
+const arrivedFromEmailLink =
+  !arrivalError &&
+  (arrivalHash.has("access_token") ||
+    arrivalQuery.has("code") ||
+    arrivalQuery.has("token_hash"));
 const client = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
@@ -450,7 +461,7 @@ form.addEventListener("submit", async (event) => {
         options: {
           data: { first_name: firstName.value.trim() },
           // Email confirmation returns to this Cloudflare-hosted sign-in page.
-          emailRedirectTo: window.location.origin + "/signin.html"
+         emailRedirectTo: SIGNUP_REDIRECT_URL
         }
       });
 
@@ -491,10 +502,61 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-// If a valid Supabase session already exists, send the user to the PWA homepage.
+// Confirmation-email arrival: stay on sign-in. Otherwise, skip sign-in if already logged in.
 (async () => {
+  if (arrivalError) {
+    history.replaceState(null, "", window.location.pathname);
+    showMessage(
+      "That confirmation link is invalid or has expired. Try creating your account again.",
+      true
+    );
+    return;
+  }
+
+  // Waits for Supabase to finish reading the URL before we check the session.
   const { data, error } = await client.auth.getSession();
 
+  if (arrivedFromEmailLink) {
+    // Remove tokens from the address bar and history in every case.
+    history.replaceState(null, "", window.location.pathname);
+
+    // 1. Session processing failed: do not claim success.
+    if (error) {
+      console.error("STS confirmation session error:", error);
+      showMessage(
+        "We couldn't finish processing your confirmation link. Your email may already be confirmed, so try signing in below. If that fails, create your account again.",
+        true
+      );
+      return;
+    }
+
+    // 2. No session came back, so we can't tell the link worked.
+    if (!data.session) {
+      console.warn("STS: arrived from an email link but no session was created.");
+      showMessage(
+        "We couldn't confirm that link automatically. If you already confirmed, sign in below. Otherwise, try creating your account again.",
+        true
+      );
+      return;
+    }
+
+    // 3. Session exists: clear it locally so the user signs in themselves.
+    const { error: signOutError } = await client.auth.signOut({ scope: "local" });
+
+    if (signOutError) {
+      console.error("STS local sign-out error:", signOutError);
+      showMessage(
+        "Your email is confirmed, but we couldn't finish setting up this page. Reload it to continue.",
+        true
+      );
+      return;
+    }
+
+    showMessage("Email confirmed! Please sign in below.");
+    return;
+  }
+
+  // Normal visit (no email link in the URL)
   if (error) {
     console.error("STS session check error:", error);
     return;
