@@ -572,6 +572,12 @@ h1{
   color:var(--lime);
 }
 .avatar img{width:100%;height:100%;object-fit:cover}
+.profile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
 .avatar img[hidden],.avatar svg[hidden]{display:none}
 .avatar.large{width:82px;height:82px}
 
@@ -689,8 +695,9 @@ h1{
   <div class="breadcrumb">STS / YOUR LEARNING SPACE</div>
   <div class="account" id="account">
     <button type="button" class="profile" id="profileButton" aria-label="Sign in">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-    </button>
+  <img data-avatar alt="" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+</button>
     <div class="account-menu" id="accountMenu" hidden>
       <div class="account-user">
         <span class="avatar">
