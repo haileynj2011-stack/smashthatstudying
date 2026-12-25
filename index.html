@@ -578,7 +578,11 @@ h1{
   object-fit: cover;
   border-radius: 50%;
 }
-.avatar img[hidden],.avatar svg[hidden]{display:none}
+.avatar img[hidden],
+.avatar svg[hidden],
+.profile svg[hidden] {
+  display: none;
+}
 .avatar.large{width:82px;height:82px}
 
 .profile-form{max-width:620px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:25px}
