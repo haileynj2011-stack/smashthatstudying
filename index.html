@@ -866,6 +866,104 @@ h1{
     </div>
     <div class="period-label">PERSONAL DASHBOARD</div>
   </div>
+  <!-- STUDY TRACKING: paste inside <section id="progress">, above <div class="progress-stats"> -->
+  <style>
+    /* Colours, fields and buttons come from the STS stylesheet in index.html */
+    .study-tracking{margin-bottom:22px}
+    .study-tracking>.section-heading{margin-top:0}
+    .study-panel h3{font-size:20px;font-weight:600}
+    .study-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}
+    .study-actions .action{margin:0;text-decoration:none}
+    .study-form{display:grid;gap:18px;max-width:none;margin-top:15px}
+    .study-form[hidden]{display:none}
+    .study-duration{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .study-form input,.study-form textarea{min-width:0}
+    .study-form .form-message{margin-top:0}
+   .study-form .form-message:empty {
+  display: none;
+}
+    .study-tracking :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+    @media(max-width:750px){
+      .study-panel{padding:18px}
+      .study-actions>*,.study-form .form-actions>*{flex:1 1 100%;justify-content:center;text-align:center}
+    }
+  </style>
+
+  <div class="study-tracking">
+    <h2 class="section-heading">Study Tracking</h2>
+
+    <div class="progress-panel study-panel">
+      <h3>Make every minute count.</h3>
+      <p class="subtitle">Track your study sessions with Latent on your phone, then record your completed hours here.</p>
+      <div class="study-actions">
+        <a class="action" href="https://trylatent.co/" target="_blank" rel="noopener">Use Latent to track study hours</a>
+        <button type="button" class="ghost" id="logStudyButton" aria-expanded="false" aria-controls="studyForm">+ Log Study Session</button>
+      </div>
+    </div>
+
+    <form class="profile-form study-form" id="studyForm" hidden>
+      <label>Subject
+        <input id="studySubject" maxlength="60" required>
+      </label>
+      <label>Study date
+        <input id="studyDate" type="date" min="2000-01-01" required>
+      </label>
+      <div class="study-duration">
+        <label>Hours
+          <input id="studyHours" type="number" inputmode="numeric" min="0" max="24" step="1" placeholder="0">
+        </label>
+        <label>Minutes
+          <input id="studyMinutes" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0">
+        </label>
+      </div>
+      <label>Notes (optional)
+        <textarea id="studyNotes" maxlength="300"></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="action">Save session</button>
+        <button type="button" class="ghost" id="studyCancel">Cancel</button>
+      </div>
+      <p class="form-message" id="studyMessage" role="status"></p>
+    </form>
+  </div>
+
+  <script>
+  (function(){
+    const $=id=>document.getElementById(id);
+    const form=$('studyForm'), opener=$('logStudyButton');
+
+    function today(){
+      const now=new Date();
+      return new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    }
+    function say(text,isError){
+      $('studyMessage').textContent=text;
+      $('studyMessage').classList.toggle('error',!!isError);
+    }
+    function setOpen(open){
+      form.hidden=!open;
+      opener.setAttribute('aria-expanded',String(open));
+      if(!open) return;
+      $('studyDate').max=today();
+      if(!$('studyDate').value) $('studyDate').value=today();
+      $('studySubject').focus();
+    }
+
+    opener.addEventListener('click',()=>setOpen(form.hidden));
+    $('studyCancel').addEventListener('click',()=>{
+      form.reset(); say(''); setOpen(false); opener.focus();
+    });
+    form.addEventListener('input',()=>say(''));
+    form.addEventListener('submit',event=>{
+      event.preventDefault(); // the browser has already checked the field limits
+      const total=Number($('studyHours').value)*60+Number($('studyMinutes').value);
+      if(!$('studySubject').value.trim()) return say('Enter a subject.',true);
+      if(total<1 || total>1440) return say('Enter a duration between 1 minute and 24 hours.',true);
+      // Database saving goes here in a later step.
+      say('Not saved yet. Session saving has not been connected.',true);
+    });
+  })();
+  </script>
 
   <div class="progress-stats">
 
