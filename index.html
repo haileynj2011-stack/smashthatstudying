@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,8 +20,6 @@
 <meta name="google-site-verification" content="8gDiZDG8NjlDzv-weYNGEOWksOSPgFXF08WR6vmME-8" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0B0D12">
-<title>STS — Smash That Studying</title>
 <link rel="icon" type="image/png" href="/favicon.png"> 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
@@ -138,11 +135,14 @@ button{font:inherit;cursor:pointer}
 .profile{
   width:37px;height:37px;
   display:grid;place-items:center;
-  border:1px solid var(--border);
+  border:1px solid rgba(232,255,56,.25);
   border-radius:50%;
+  background:transparent;
   color:var(--lime);
-  font-size:13px;
-  font-weight:700;
+}
+.profile:hover,.profile[aria-expanded="true"]{
+  border-color:var(--lime);
+  background:rgba(232,255,56,.07);
 }
 
 .page{display:none;animation:fade .3s ease}
@@ -540,6 +540,68 @@ h1{
   padding-bottom:25px;
 }
 
+/* ACCOUNT MENU AND PROFILE PAGE */
+
+.account{position:relative;z-index:30}
+.account svg,.avatar svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:1.7}
+.account>.profile svg{width:18px;height:18px}
+
+.account-menu{
+  position:absolute;
+  top:47px;right:0;
+  width:230px;
+  max-width:calc(100vw - 36px);
+  padding:8px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+.account-user{display:flex;align-items:center;gap:11px;padding:8px 8px 12px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.account-user strong{font-size:13px;overflow-wrap:anywhere;min-width:0}
+.account-menu>button{display:block;width:100%;padding:11px 8px;background:none;border:0;border-radius:7px;color:var(--white);font-size:13px;text-align:left}
+.account-menu>button:hover{background:var(--surface2);color:var(--lime)}
+.account-menu p{font-size:11px;color:#FFAAAA;padding:0 8px}
+
+.avatar{
+  width:36px;height:36px;
+  flex-shrink:0;
+  display:grid;place-items:center;
+  overflow:hidden;
+  border-radius:50%;
+  background:var(--surface2);
+  color:var(--lime);
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar img[hidden],.avatar svg[hidden]{display:none}
+.avatar.large{width:82px;height:82px}
+
+.profile-form{max-width:620px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:25px}
+.profile-form fieldset{border:0;min-width:0;display:grid;gap:18px}
+.photo-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.photo-row small{display:block;color:var(--muted);font-size:11px;margin-top:8px}
+.profile-form label{display:grid;gap:8px;font-size:12px;font-weight:600}
+.profile-form input:not([type="file"]),.profile-form textarea{
+  width:100%;
+  padding:13px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--white);
+  font:400 16px 'DM Sans',sans-serif;
+  color-scheme:dark;
+}
+.profile-form textarea{resize:vertical;min-height:90px}
+.profile-form :focus-visible,.profile:focus-visible,.account-menu button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap}
+.form-actions .action{margin:0}
+.ghost{padding:11px 16px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--white);font-size:12px;font-weight:700}
+.ghost:hover{border-color:var(--lime);color:var(--lime)}
+.profile-form button:disabled,.profile-form fieldset:disabled .action{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.form-message{margin-top:16px;font-size:13px;color:var(--lime);line-height:1.6}
+.form-message.error{color:#FFAAAA}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden].account-menu{display:none}
+
 /* MOBILE */
 
 .mobile-nav{display:none}
@@ -597,6 +659,7 @@ h1{
   .calendar-panel{padding:15px}
   .day{min-height:43px;font-size:11px}
   .calendar-grid{gap:4px}
+  .profile-form{padding:18px}
 }
 </style>
 </head>
@@ -624,7 +687,24 @@ h1{
 
 <header class="topbar">
   <div class="breadcrumb">STS / YOUR LEARNING SPACE</div>
-  <div class="profile">S</div>
+  <div class="account" id="account">
+    <button type="button" class="profile" id="profileButton" aria-label="Sign in">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    </button>
+    <div class="account-menu" id="accountMenu" hidden>
+      <div class="account-user">
+        <span class="avatar">
+          <img data-avatar alt="" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </span>
+        <strong id="menuUsername"></strong>
+      </div>
+      <button type="button" id="myProfileButton">My Profile</button>
+      <button type="button" id="editProfileButton">Edit Profile</button>
+      <button type="button" id="signOutButton">Sign Out</button>
+      <p id="signOutError" role="alert"></p>
+    </div>
+  </div>
 </header>
 
 <!-- HOME -->
@@ -848,6 +928,51 @@ h1{
   </div>
 </section>
 
+<!-- USER PROFILE -->
+
+<section class="page" id="my-profile">
+  <div class="inner-intro">
+    <div class="eyebrow">YOUR ACCOUNT</div>
+    <h1>My Profile</h1>
+  </div>
+
+  <form class="profile-form" id="profileForm" novalidate>
+    <fieldset id="profileFields" disabled>
+      <div class="photo-row">
+        <span class="avatar large">
+          <img data-avatar alt="Your profile photo" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </span>
+        <div>
+          <button type="button" class="ghost" id="photoButton">Upload photo</button>
+          <input type="file" id="avatarInput" class="visually-hidden" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-label="Profile photo">
+          <small>JPG, PNG or WebP, up to 5 MB.</small>
+        </div>
+      </div>
+      <label>Username
+        <input id="usernameInput" autocomplete="username" autocapitalize="none" maxlength="30">
+      </label>
+      <label>Display name
+        <input id="displayNameInput" autocomplete="name" maxlength="50">
+      </label>
+      <label>Birthday (optional)
+        <input id="birthdayInput" type="date" min="1900-01-01">
+      </label>
+      <label>Short bio
+        <textarea id="bioInput" maxlength="200"></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="action" id="saveButton">Save Changes</button>
+      </div>
+    </fieldset>
+    <div class="form-actions" style="margin-top:10px">
+      <button type="button" class="ghost" id="cancelButton">Cancel</button>
+      <button type="button" class="ghost" id="retryButton" hidden>Try loading again</button>
+    </div>
+    <p class="form-message" id="profileMessage" role="status"></p>
+  </form>
+</section>
+
 <footer class="footer">
   SMASH THAT STUDYING © 2026
 </footer>
@@ -959,11 +1084,242 @@ function renderCalendar(){
 }
 
 function changeMonth(amount){
+  currentMonth.setDate(1); // prevents skipping a month on the 29th-31st
   currentMonth.setMonth(currentMonth.getMonth()+amount);
   renderCalendar();
 }
 
 renderCalendar();
+</script>
+
+<!-- USER PROFILE (separate from the code above, so a Supabase failure cannot break the site) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  const SUPABASE_URL='https://wjakwggeqaewojsfdksp.supabase.co';
+  const SUPABASE_KEY='sb_publishable_xwDn2m4C730Ln3JeqX7gBA_kfODaTwq';
+  const BUCKET='sts-avatars';
+  const FIELDS='id,username,display_name,birthday,bio,avatar_path';
+  const TYPES={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  const $=id=>document.getElementById(id);
+  const button=$('profileButton'), menu=$('accountMenu');
+
+  let client=null;
+  try{ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }
+  catch(error){ console.error('STS profile: Supabase did not load.',error); }
+
+  let user=null, row=null, status='idle', saving=false, loadId=0;
+  let avatarUrl='', signedAt=0, file=null, previewUrl='', returnPage='home';
+  let authKnown;
+  const authReady=new Promise(resolve=>{ authKnown=resolve; });
+
+  function say(text,isError){
+    $('profileMessage').textContent=text;
+    $('profileMessage').classList.toggle('error',!!isError);
+  }
+  function setMenu(open){
+    menu.hidden=!open;
+    button.setAttribute('aria-expanded',String(open));
+  }
+  function render(){
+    if(user){
+      button.setAttribute('aria-label','Account menu');
+      button.setAttribute('aria-controls','accountMenu');
+      button.setAttribute('aria-expanded',String(!menu.hidden));
+    }else{
+      button.setAttribute('aria-label','Sign in');
+      button.removeAttribute('aria-controls');
+      button.removeAttribute('aria-expanded');
+    }
+    $('menuUsername').textContent=row?.username || (status==='loading'?'Loading…':'No username yet');
+    const source=previewUrl||avatarUrl;
+    document.querySelectorAll('[data-avatar]').forEach(img=>{
+      if(source){ if(img.getAttribute('src')!==source) img.src=source; }
+      else img.removeAttribute('src');
+      img.hidden=!source;
+      img.nextElementSibling.toggleAttribute('hidden',!!source);
+    });
+    $('profileFields').disabled=status!=='ready'||saving;
+    $('cancelButton').disabled=saving;
+    $('retryButton').hidden=status!=='error';
+  }
+  function clearFile(){
+    if(previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl=''; file=null; $('avatarInput').value='';
+  }
+  function fillForm(){
+    $('usernameInput').value=row?.username||'';
+    $('displayNameInput').value=row?.display_name ?? user?.user_metadata?.first_name ?? '';
+    $('birthdayInput').value=row?.birthday||'';
+    $('bioInput').value=row?.bio||'';
+  }
+
+  async function signAvatar(){
+    const path=row?.avatar_path;
+    if(!path){ avatarUrl=''; render(); return; }
+    const {data,error}=await client.storage.from(BUCKET).createSignedUrl(path,3600);
+    if(row?.avatar_path!==path) return;
+    if(error) console.error('STS avatar:',error);
+    avatarUrl=data?.signedUrl||''; signedAt=Date.now(); render();
+  }
+  function refreshAvatar(){
+    if(row?.avatar_path && Date.now()-signedAt>50*60*1000) signAvatar().catch(console.error);
+  }
+
+  async function loadProfile(){
+    if(!user) return;
+    const id=++loadId, uid=user.id;
+    status='loading'; say('Loading your profile…'); render();
+    try{
+      const {data,error}=await client.from('profiles').select(FIELDS).eq('id',uid).maybeSingle();
+      if(error) throw error;
+      if(id!==loadId) return;
+      row=data; status='ready'; fillForm(); say(''); render();
+      await signAvatar();
+    }catch(error){
+      if(id!==loadId) return;
+      console.error('STS profile load:',error);
+      status='error'; say('Your profile could not be loaded. Check your connection and try again.',true); render();
+    }
+  }
+
+  function onSession(session){
+    const next=session?.user||null;
+    if(next?.id===user?.id){ user=next; authKnown(); render(); return; }
+    user=next; row=null; avatarUrl=''; status='idle'; loadId++;
+    clearFile(); fillForm(); say(''); setMenu(false); $('signOutError').textContent='';
+    authKnown(); render();
+    // Deferred: Supabase calls must not run inside the auth callback.
+    if(user) setTimeout(loadProfile,0);
+    else if($('my-profile').classList.contains('active')) showPage('home');
+  }
+  // If a photo cannot be displayed, fall back to the default icon.
+  document.querySelectorAll('[data-avatar]').forEach(img=>{
+    img.addEventListener('error',()=>{
+      img.hidden=true; img.nextElementSibling.removeAttribute('hidden');
+    });
+  });
+
+  if(client) client.auth.onAuthStateChange((event,session)=>onSession(session));
+  else authKnown();
+
+  function openProfile(edit){
+    const current=document.querySelector('.page.active')?.id;
+    if(current && current!=='my-profile') returnPage=current;
+    setMenu(false);
+    if(!saving){
+      clearFile();
+      if(status==='ready'){ fillForm(); say(''); }
+      if(status==='error') loadProfile();
+    }
+    render(); refreshAvatar(); showPage('my-profile');
+    if(edit && status==='ready') $('usernameInput').focus({preventScroll:true});
+    else button.focus({preventScroll:true});
+  }
+
+  button.addEventListener('click',async()=>{
+    await authReady;
+    if(!user){ window.location.assign('/signin.html'); return; }
+    setMenu(menu.hidden); refreshAvatar();
+  });
+  document.addEventListener('click',event=>{
+    if(!$('account').contains(event.target)) setMenu(false);
+  });
+  $('account').addEventListener('focusout',event=>{
+    if(event.relatedTarget && !$('account').contains(event.relatedTarget)) setMenu(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !menu.hidden){ setMenu(false); button.focus(); }
+  });
+  $('myProfileButton').addEventListener('click',()=>openProfile(false));
+  $('editProfileButton').addEventListener('click',()=>openProfile(true));
+  $('signOutButton').addEventListener('click',async()=>{
+    $('signOutError').textContent='';
+    const {error}=await client.auth.signOut();
+    if(error){ $('signOutError').textContent='Sign out failed. Please try again.'; return; }
+    showPage('home');
+  });
+
+  $('retryButton').addEventListener('click',loadProfile);
+  $('cancelButton').addEventListener('click',()=>{
+    clearFile(); fillForm(); say(''); render(); showPage(returnPage);
+  });
+  $('photoButton').addEventListener('click',()=>$('avatarInput').click());
+  $('avatarInput').addEventListener('change',()=>{
+    const chosen=$('avatarInput').files[0];
+    if(!chosen) return;
+    clearFile();
+    if(!TYPES[chosen.type]) say('Choose a JPG, PNG or WebP image.',true);
+    else if(chosen.size>5*1024*1024) say('That image is over 5 MB. Choose a smaller one.',true);
+    else{
+      file=chosen; previewUrl=URL.createObjectURL(chosen);
+      say('Photo selected. Press Save Changes to upload it.');
+    }
+    render();
+  });
+
+  $('profileForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!user || status!=='ready' || saving) return;
+    const uid=user.id;
+    const username=$('usernameInput').value.trim();
+    const birthday=$('birthdayInput').value;
+    const now=new Date();
+    const today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+    if(!username) return say('Enter a username.',true);
+    if(username!==row?.username && !/^[A-Za-z0-9_.]{3,30}$/.test(username))
+      return say('Usernames are 3 to 30 letters, numbers, dots or underscores.',true);
+    if($('birthdayInput').validity.badInput || (birthday && (birthday<'1900-01-01' || birthday>today)))
+      return say('Enter a real birthday that is not in the future.',true);
+
+    const changes={
+      username,
+      display_name:$('displayNameInput').value.trim()||null,
+      birthday:birthday||null,
+      bio:$('bioInput').value.trim()||null
+    };
+    const oldPath=row?.avatar_path;
+    let newPath='';
+    saving=true; say('Saving…'); render();
+    try{
+      if(file){
+        const path=`${uid}/avatar-${Date.now()}.${TYPES[file.type]}`;
+        const {error}=await client.storage.from(BUCKET).upload(path,file,{contentType:file.type});
+        if(error){ error.upload=true; throw error; }
+        newPath=changes.avatar_path=path;
+      }
+      const table=client.from('profiles');
+      const query=row ? table.update(changes).eq('id',uid) : table.insert({id:uid,...changes});
+      const {data,error}=await query.select(FIELDS).single();
+      if(error){
+        // The database rejected the change, so remove the photo just uploaded.
+        if(newPath && error.code) await client.storage.from(BUCKET).remove([newPath]);
+        throw error;
+      }
+      if(user?.id!==uid) return;
+      row=data; clearFile(); fillForm(); say('Profile saved.');
+      if(newPath){
+        await signAvatar();
+        if(oldPath && oldPath.startsWith(uid+'/')){
+          const {error:removeError}=await client.storage.from(BUCKET).remove([oldPath]);
+          if(removeError) console.warn('STS old avatar not removed:',removeError);
+        }
+      }
+    }catch(error){
+      console.error('STS profile save:',error);
+      if(user?.id!==uid) return;
+      if(error.code==='23505') say('That username is taken. Try another.',true);
+      else if(error.code==='23514') say('One of these values is not allowed. Check the username and bio length.',true);
+      else if(error.upload) say('The photo could not be uploaded: '+error.message,true);
+      else say('Your changes were not saved. '+(error.message||'Please try again.'),true);
+    }finally{
+      saving=false; render();
+    }
+  });
+
+  render();
+})();
 </script>
 
 </body>
