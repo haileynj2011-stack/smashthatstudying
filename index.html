@@ -1,27 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  
-<meta name="description" content="Smash That Studying is your space to learn, stay organized, track your progress, and build better study habits. Your Future. Your Focus. Your Success.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name="keywords" content="study app, study planner, study tools, student productivity, study habits, learning, exam preparation">
+  <meta name="description" content="Smash That Studying is your space to learn, stay organized, track your progress, and build better study habits. Your Future. Your Focus. Your Success.">
+  <meta name="keywords" content="study app, study planner, study tools, student productivity, study habits, learning, exam preparation">
+  <meta name="author" content="Smash That Studying">
 
-<meta name="author" content="Smash That Studying">
+  <meta property="og:title" content="Smash That Studying">
+  <meta property="og:description" content="Your space to learn, grow, stay focused, and make progress. Your Future. Your Focus. Your Success.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://smashthatstudying.stsapp.workers.dev/">
 
-<meta property="og:title" content="Smash That Studying">
-<meta property="og:description" content="Your space to learn, grow, stay focused, and make progress. Your Future. Your Focus. Your Success.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://smashthatstudying.stsapp.workers.dev/">
+  <meta name="theme-color" content="#0B0D12">
+  <meta name="google-site-verification" content="8gDiZDG8NjlDzv-weYNGEOWksOSPgFXF08WR6vmME-8">
 
-<meta name="theme-color" content="#0B1428">
+  <title>Smash That Studying | Your Future. Your Focus. Your Success.</title>
 
-<title>Smash That Studying | Your Future. Your Focus. Your Success.</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
 
-<meta name="google-site-verification" content="8gDiZDG8NjlDzv-weYNGEOWksOSPgFXF08WR6vmME-8" />
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="/favicon.png"> 
-<style>
+  <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -572,17 +571,7 @@ h1{
   color:var(--lime);
 }
 .avatar img{width:100%;height:100%;object-fit:cover}
-.profile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-.avatar img[hidden],
-.avatar svg[hidden],
-.profile svg[hidden] {
-  display: none;
-}
+.avatar img[hidden],.avatar svg[hidden]{display:none}
 .avatar.large{width:82px;height:82px}
 
 .profile-form{max-width:620px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:25px}
@@ -611,6 +600,18 @@ h1{
 .form-message.error{color:#FFAAAA}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden].account-menu{display:none}
+
+/* ACCOUNT IN DESKTOP SIDEBAR */
+
+.profile-user{display:none}
+.sidebar .account{margin-top:auto}
+.sidebar .account+.sidebar-bottom{margin-top:0}
+.sidebar .profile{width:100%;height:auto;display:flex;padding:8px;border-color:var(--border);border-radius:10px;text-align:left}
+.sidebar .profile:hover,.sidebar .profile[aria-expanded="true"]{border-color:var(--lime)}
+.sidebar .profile>svg{display:none}
+.sidebar .profile-user{display:flex;align-items:center;gap:11px;min-width:0}
+.sidebar #sideUsername{color:var(--white);font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar .account-menu{top:auto;bottom:calc(100% + 8px);left:0;right:0;width:auto}
 
 /* MOBILE */
 
@@ -699,9 +700,15 @@ h1{
   <div class="breadcrumb">STS / YOUR LEARNING SPACE</div>
   <div class="account" id="account">
     <button type="button" class="profile" id="profileButton" aria-label="Sign in">
-  <img data-avatar alt="" hidden>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-</button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+      <span class="profile-user">
+        <span class="avatar">
+          <img data-avatar alt="" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </span>
+        <span id="sideUsername">Account</span>
+      </span>
+    </button>
     <div class="account-menu" id="accountMenu" hidden>
       <div class="account-user">
         <span class="avatar">
@@ -1120,7 +1127,7 @@ renderCalendar();
   catch(error){ console.error('STS profile: Supabase did not load.',error); }
 
   let user=null, row=null, status='idle', saving=false, loadId=0;
-  let avatarUrl='', signedAt=0, file=null, previewUrl='', returnPage='home';
+  let authChecked=!client, avatarUrl='', signedAt=0, file=null, previewUrl='', returnPage='home';
   let authKnown;
   const authReady=new Promise(resolve=>{ authKnown=resolve; });
 
@@ -1133,8 +1140,10 @@ renderCalendar();
     button.setAttribute('aria-expanded',String(open));
   }
   function render(){
+    const name=row?.username || (status==='loading'?'Loading…':'No username yet');
+    $('sideUsername').textContent=user?name:(authChecked?'Sign in':'Account');
     if(user){
-      button.setAttribute('aria-label','Account menu');
+      button.setAttribute('aria-label','Account menu, '+name);
       button.setAttribute('aria-controls','accountMenu');
       button.setAttribute('aria-expanded',String(!menu.hidden));
     }else{
@@ -1142,7 +1151,7 @@ renderCalendar();
       button.removeAttribute('aria-controls');
       button.removeAttribute('aria-expanded');
     }
-    $('menuUsername').textContent=row?.username || (status==='loading'?'Loading…':'No username yet');
+    $('menuUsername').textContent=name;
     const source=previewUrl||avatarUrl;
     document.querySelectorAll('[data-avatar]').forEach(img=>{
       if(source){ if(img.getAttribute('src')!==source) img.src=source; }
@@ -1195,6 +1204,7 @@ renderCalendar();
   }
 
   function onSession(session){
+    authChecked=true;
     const next=session?.user||null;
     if(next?.id===user?.id){ user=next; authKnown(); render(); return; }
     user=next; row=null; avatarUrl=''; status='idle'; loadId++;
@@ -1329,10 +1339,21 @@ renderCalendar();
     }
   });
 
+  // One account block: sidebar on desktop, top bar on mobile.
+  const mobile=window.matchMedia('(max-width:750px)');
+  function placeAccount(){
+    setMenu(false);
+    if(mobile.matches) document.querySelector('.topbar').append($('account'));
+    else document.querySelector('.sidebar-bottom').before($('account'));
+  }
+  mobile.addEventListener('change',placeAccount);
+  placeAccount();
+
   render();
 })();
 </script>
 
 </body>
 </html>
+
 
